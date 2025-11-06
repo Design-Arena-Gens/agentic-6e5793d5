@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="منصة إدارة مهام متطورة مع مؤقت بومودورو ورسوم بيانية">
+    <title>منصة إدارة المهام المتطورة</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">
+                    <span class="logo-icon">✓</span>
+                    مدير المهام
+                </h1>
+                <nav class="header-nav">
+                    <button class="btn-icon" id="themeToggle" aria-label="تبديل الوضع الليلي">
+                        <span class="icon">🌙</span>
+                    </button>
+                    <button class="btn-icon" id="statsToggle" aria-label="عرض الإحصائيات">
+                        <span class="icon">📊</span>
+                    </button>
+                    <button class="btn-icon" id="pomodoroToggle" aria-label="مؤقت بومودورو">
+                        <span class="icon">⏱️</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Controls Section -->
+            <section class="controls-section">
+                <div class="search-bar">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="ابحث عن مهمة..."
+                        aria-label="البحث عن المهام"
+                    >
+                    <span class="search-icon">🔍</span>
+                </div>
+
+                <div class="filter-controls">
+                    <select id="priorityFilter" aria-label="تصفية حسب الأولوية">
+                        <option value="all">كل الأولويات</option>
+                        <option value="high">عالية</option>
+                        <option value="medium">متوسطة</option>
+                        <option value="low">منخفضة</option>
+                    </select>
+
+                    <select id="statusFilter" aria-label="تصفية حسب الحالة">
+                        <option value="all">كل الحالات</option>
+                        <option value="pending">قيد الانتظار</option>
+                        <option value="in-progress">قيد التنفيذ</option>
+                        <option value="completed">مكتملة</option>
+                    </select>
+
+                    <select id="sortBy" aria-label="الترتيب حسب">
+                        <option value="date">التاريخ</option>
+                        <option value="priority">الأولوية</option>
+                        <option value="title">العنوان</option>
+                    </select>
+                </div>
+
+                <div class="action-controls">
+                    <button class="btn btn-primary" id="addTaskBtn">
+                        <span class="btn-icon">+</span>
+                        إضافة مهمة جديدة
+                    </button>
+                    <button class="btn btn-secondary" id="exportBtn">
+                        <span class="btn-icon">📥</span>
+                        تصدير
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section class="tasks-section">
+                <div class="tasks-grid" id="tasksContainer" role="list">
+                    <!-- Tasks will be dynamically inserted here -->
+                </div>
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">📝</div>
+                    <h2>لا توجد مهام حالياً</h2>
+                    <p>ابدأ بإضافة مهمة جديدة لتنظيم يومك</p>
+                    <button class="btn btn-primary" onclick="document.getElementById('addTaskBtn').click()">
+                        إضافة مهمة الآن
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Task Modal -->
+    <div class="modal" id="taskModal" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">مهمة جديدة</h2>
+                <button class="btn-close" id="closeModal" aria-label="إغلاق">×</button>
+            </div>
+
+            <form class="modal-body" id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">عنوان المهمة *</label>
+                    <input
+                        type="text"
+                        id="taskTitle"
+                        required
+                        placeholder="أدخل عنوان المهمة"
+                        aria-required="true"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDescription">الوصف</label>
+                    <textarea
+                        id="taskDescription"
+                        rows="4"
+                        placeholder="أدخل وصف المهمة (اختياري)"
+                    ></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskPriority">الأولوية *</label>
+                        <select id="taskPriority" required aria-required="true">
+                            <option value="low">منخفضة</option>
+                            <option value="medium" selected>متوسطة</option>
+                            <option value="high">عالية</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskStatus">الحالة *</label>
+                        <select id="taskStatus" required aria-required="true">
+                            <option value="pending" selected>قيد الانتظار</option>
+                            <option value="in-progress">قيد التنفيذ</option>
+                            <option value="completed">مكتملة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDueDate">تاريخ الاستحقاق</label>
+                    <input type="datetime-local" id="taskDueDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="taskTags">الوسوم (افصل بفواصل)</label>
+                    <input
+                        type="text"
+                        id="taskTags"
+                        placeholder="مثال: عمل, مهم, عاجل"
+                    >
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">إلغاء</button>
+                    <button type="submit" class="btn btn-primary" id="saveTaskBtn">حفظ المهمة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Statistics Modal -->
+    <div class="modal" id="statsModal" role="dialog" aria-labelledby="statsTitle" aria-hidden="true">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="statsTitle">إحصائيات الإنجاز</h2>
+                <button class="btn-close" id="closeStatsModal" aria-label="إغلاق">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-value" id="totalTasks">0</div>
+                        <div class="stat-label">إجمالي المهام</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value" id="completedTasks">0</div>
+                        <div class="stat-label">مكتملة</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-value" id="pendingTasks">0</div>
+                        <div class="stat-label">قيد الانتظار</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value" id="completionRate">0%</div>
+                        <div class="stat-label">نسبة الإنجاز</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>توزيع المهام حسب الحالة</h3>
+                    <canvas id="statusChart" role="img" aria-label="رسم بياني لتوزيع المهام"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>توزيع المهام حسب الأولوية</h3>
+                    <canvas id="priorityChart" role="img" aria-label="رسم بياني لتوزيع الأولويات"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pomodoro Timer Modal -->
+    <div class="modal" id="pomodoroModal" role="dialog" aria-labelledby="pomodoroTitle" aria-hidden="true">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="pomodoroTitle">مؤقت بومودورو</h2>
+                <button class="btn-close" id="closePomodoroModal" aria-label="إغلاق">×</button>
+            </div>
+
+            <div class="modal-body pomodoro-body">
+                <div class="pomodoro-display">
+                    <div class="pomodoro-circle">
+                        <svg class="pomodoro-svg" viewBox="0 0 200 200">
+                            <circle cx="100" cy="100" r="90" class="pomodoro-circle-bg"></circle>
+                            <circle cx="100" cy="100" r="90" class="pomodoro-circle-progress" id="pomodoroProgress"></circle>
+                        </svg>
+                        <div class="pomodoro-time" id="pomodoroTime">25:00</div>
+                    </div>
+                </div>
+
+                <div class="pomodoro-controls">
+                    <button class="btn btn-primary btn-large" id="pomodoroStartBtn">ابدأ</button>
+                    <button class="btn btn-secondary" id="pomodoroResetBtn">إعادة تعيين</button>
+                </div>
+
+                <div class="pomodoro-settings">
+                    <div class="form-group">
+                        <label for="workDuration">مدة العمل (دقيقة)</label>
+                        <input type="number" id="workDuration" value="25" min="1" max="60">
+                    </div>
+                    <div class="form-group">
+                        <label for="breakDuration">مدة الاستراحة (دقيقة)</label>
+                        <input type="number" id="breakDuration" value="5" min="1" max="30">
+                    </div>
+                </div>
+
+                <div class="pomodoro-stats">
+                    <div class="pomodoro-stat">
+                        <span class="label">جلسات اليوم:</span>
+                        <span class="value" id="dailySessions">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal" id="exportModal" role="dialog" aria-labelledby="exportTitle" aria-hidden="true">
+        <div class="modal-overlay"></div>
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2 id="exportTitle">تصدير المهام</h2>
+                <button class="btn-close" id="closeExportModal" aria-label="إغلاق">×</button>
+            </div>
+
+            <div class="modal-body">
+                <p>اختر صيغة التصدير:</p>
+                <div class="export-options">
+                    <button class="btn btn-primary btn-block" id="exportJSON">
+                        <span class="btn-icon">📄</span>
+                        تصدير كملف JSON
+                    </button>
+                    <button class="btn btn-primary btn-block" id="exportCSV">
+                        <span class="btn-icon">📊</span>
+                        تصدير كملف CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div class="notifications-container" id="notificationsContainer" role="region" aria-label="الإشعارات"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
